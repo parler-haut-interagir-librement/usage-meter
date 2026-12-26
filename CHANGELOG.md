@@ -1,8 +1,26 @@
 # Changelog
 
+[Français](CHANGELOG.fr.md)
+
 All notable changes to `phil/usage-meter` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.1-alpha - 2026-12-26
+
+### Changed
+
+- The development requirements accept `phil/commerce-subscription-bundle` 0.3, the minor version of its main branch and
+  no earlier one, so that the package installs on its own beside that bundle.
+- The development requirements ask for the latest minor of each dependency (`doctrine/orm` 3.8, `doctrine/dbal` 4.6).
+- The development requirements take `phil/money` 0.2, the minor version published on 2026-12-15, and no earlier one.
+- The development requirements take `phil/commerce-subscription-bundle` 0.4, the minor version released with it, and no
+  earlier one.
+
+### Security
+
+- Refuses `phil/commerce-subscription-bundle` before 0.5.0-alpha when installed: the earlier versions moved a gift of
+  several periods to a higher tier for the price of one.
 
 ## 0.1.0-alpha - 2026-11-20
 
