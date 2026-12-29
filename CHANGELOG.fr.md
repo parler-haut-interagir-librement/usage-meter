@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=25d303ecc274de1add2e9c3ffccfe1b23afea829346f219f525b434bf87c0fd8 -->
+<!-- phil-dev source-sha256=bc11327c8b3bc4a14bd72bc1a4b6c89106f0d6be3fa738f7764e96cda9af8539 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,30 @@
 Tous les changements notables de `phil/usage-meter` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.2.0-alpha - 2026-12-29
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; elle s'arrête si deux sujets ou deux clés ne diffèrent que
+par des espaces finales. Les sujets qui partageaient un compteur sont séparés à partir de là. Voir [Mise à niveau depuis
+0.1](doc/fr/storage.md#mise-à-niveau-depuis-01). Sur PostgreSQL, il n'y a rien à exécuter.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, ce qu'`ann` utilise n'est plus compté pour `Ann` : les tables ne fixaient aucune collation, si
+  bien qu'elles ignoraient la casse et les accents, que deux comptes partageaient un compteur et un quota, et qu'une
+  utilisation sous une clé d'idempotence que l'autre avait employée n'était pas comptée. Les sujets, les compteurs et
+  les clés prennent la collation `utf8mb4_bin`.
+- Un sujet ou une clé qui ne diffère d'un autre que par des espaces finales, que `utf8mb4_bin` ignore, n'est jamais
+  compté, lu ni remboursé pour lui : `consume()` et `record()` lèvent `InvalidUsage` pour le second des deux sur MySQL
+  et MariaDB.
+- Les compteurs et les clés d'idempotence d'un sujet peuvent être effacés : seul `purge()` les retirait, par date, et ils
+  gardaient l'identifiant d'une personne dont les données avaient été effacées. `UsageMeter::forget()` efface tout ce
+  qui est compté pour un sujet, pour un compte fermé ; `UsageMeter::forgetEnded()` efface ce qui ne compte plus et garde
+  le reste jusqu'à la fin de sa fenêtre, pour qu'un compte encore ouvert ne retrouve jamais son quota par un
+  effacement. **Rupture** : `UsageStore` a une méthode de plus, `forget()`, que votre propre stockage implémente.
+- Refuse `phil/commerce-subscription-bundle` avant la 0.6 : sur MySQL et MariaDB, l'abonnement de `Ann` était trouvé
+  pour `ann`. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.1.1-alpha - 2026-12-26
 

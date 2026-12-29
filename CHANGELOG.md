@@ -6,6 +6,29 @@ All notable changes to `phil/usage-meter` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.2.0-alpha - 2026-12-29
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the keys to `utf8mb4_bin` and keeps every row; it stops if two subjects or two keys differ by final spaces only.
+Subjects that shared a counter are apart from then on. See [Upgrading from 0.1](doc/storage.md#upgrading-from-01). On
+PostgreSQL, there is nothing to run.
+
+### Security
+
+- On MySQL and MariaDB, what `ann` uses is no longer counted on `Ann`: the tables set no collation, so that they folded
+  case and accents, two accounts shared one counter and one quota, and a use under an idempotency key the other had used
+  was not counted. The subjects, the meters and the keys take the `utf8mb4_bin` collation.
+- A subject or a key that differs from another by final spaces only, which `utf8mb4_bin` ignores, is never counted on
+  it, read nor given back for it: `consume()` and `record()` throw `InvalidUsage` for the second of the two on MySQL and
+  MariaDB.
+- The counters and the idempotency keys of one subject can be erased: only `purge()` removed them, by date, and they
+  kept the identifier of a person whose data had been erased. `UsageMeter::forget()` erases everything counted for a
+  subject, for an account that is closed; `UsageMeter::forgetEnded()` erases what no longer counts and keeps the rest
+  until its window ends, so that an account still open never gets its quota back by an erasure. **Breaking**:
+  `UsageStore` has a method more, `forget()`, which a store of your own implements.
+- Refuses `phil/commerce-subscription-bundle` before 0.6: on MySQL and MariaDB, the subscription of `Ann` was found
+  for `ann`. Run its migration on MySQL and MariaDB.
+
 ## 0.1.1-alpha - 2026-12-26
 
 ### Changed
